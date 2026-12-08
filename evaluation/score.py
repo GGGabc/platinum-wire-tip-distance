@@ -110,12 +110,14 @@ def compare(rows, predictions):
         extent = signed_distance(a, b, check_point(visible_end)) if visible_end is not None else None
         result = dict(image=name, group=row["group"], reference_state=state, reference_distance_px=ref_d,
                       visual_review=review, visible_extent_px=extent)
+        scored = review == "readable" and ref is not None
         for method in METHODS:
             p = check_point(pred["tips"][method])
             distance = signed_distance(a, b, p)
             result[f"{method}_distance_px"] = distance
-            result[f"{method}_absolute_error_px"] = abs(distance - ref_d) if ref is not None else None
-            result[f"{method}_tip_error_px"] = math.dist(p, ref[2]) if ref is not None else None
+            result[f"{method}_reported_distance_px"] = distance if review == "readable" else None
+            result[f"{method}_absolute_error_px"] = abs(distance - ref_d) if scored else None
+            result[f"{method}_tip_error_px"] = math.dist(p, ref[2]) if scored else None
         records.append(result)
     return records
 
@@ -135,13 +137,14 @@ def summary(records):
               "exposed": [r for r in records if r["reference_state"] == "exposed"]}
     result = {}
     for name, rows in scopes.items():
-        scored = [r for r in rows if r["reference_distance_px"] is not None]
+        scored = [r for r in rows if r["visual_review"] == "readable" and r["reference_distance_px"] is not None]
         methods = {}
         for method in METHODS:
             err_key = f"{method}_absolute_error_px"
             base_key = "baseline_absolute_error_px"
             methods[method] = dict(
                 model_outputs=sum(math.isfinite(r[f"{method}_distance_px"]) for r in rows),
+                reported_outputs=sum(r[f"{method}_reported_distance_px"] is not None for r in rows),
                 distance=metrics([r[err_key] for r in scored]),
                 tip_2d=metrics([r[f"{method}_tip_error_px"] for r in scored]),
                 retained_baseline_within_10_px=sum(r[base_key] <= 10 and r[err_key] <= 10 for r in scored),
@@ -166,27 +169,28 @@ def markdown_report(report, records):
     reviews = Counter(r["visual_review"] for r in records)
     lines = [
         f"# {overall['images']} 张显微图测距测试报告", "",
-        "| 方法 | 模型出数 / 测试 | 最大误差 px | 平均误差 px | P90 px | ≤10 px 张数 | >100 px 张数 |",
+        "| 方法 | 出数 / 测试 | 最大误差 px | 平均误差 px | P90 px | ≤10 px 张数 | >100 px 张数 |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for method, label in METHOD_NAMES.items():
         m = overall["methods"][method]
         d = m["distance"]
         lines.append(
-            f"| {label} | {m['model_outputs']}/{overall['images']} | {d['max_abs_px']:.2f} | "
+            f"| {label} | {m['reported_outputs']}/{overall['images']} | {d['max_abs_px']:.2f} | "
             f"{d['mean_abs_px']:.2f} | {d['p90_px']:.2f} | "
             f"{d['within_10_px']}/{overall['scored']} | {d['over_100_px']} |"
         )
     lines += [
         "", "## 出数与计分", "",
-        f"模型出数按每种方法在全部 {overall['images']} 张测试图上实际返回的有限距离值计数。"
-        f"人工参考清晰的有 {overall['scored']} 张，其中管内 {report['inside']['scored']} 张、"
-        f"露出 {report['exposed']['scored']} 张。所有方法都用这同一批图计算误差。", "",
+        f"“出数 / 测试”的分子是通过目视复核并正式给出针尖距离的图数，分母是全部 {overall['images']} 张测试图。"
+        f"三种模型对每张图都给出了原始估计。复核发现 {reviews['terminal_outside']} 张针尖出框、"
+        f"{reviews['terminal_unresolved']} 张末端不可辨，最终出数 {reviews['readable']} 张。", "",
+        f"在正式出数的图中，{overall['scored']} 张有清晰人工参考，其中管内 {report['inside']['scored']} 张、"
+        f"露出 {report['exposed']['scored']} 张。其余 {reviews['readable']-overall['scored']} 张只计入出数。", "",
         "逐图误差为预测有符号垂距与人工有符号垂距之差的绝对值，单位为原图像素。"
         "平均误差取算术平均，P90 取线性插值的第 90 百分位数。≤10 与 >100 两列按舍入前的误差计数。", "",
-        f"目视复核后可发布 {reviews['readable']}/{overall['images']} 个读数。"
-        f"针尖出框 {reviews['terminal_outside']} 张、末端不可辨 {reviews['terminal_unresolved']} 张。"
-        "露出的针尖只要可辨，同样发布距离。", "",
+        "逐图表中，各方法的 `*_distance_px` 列保留原始估计，`*_reported_distance_px` 列给出复核后的正式距离。"
+        "拒测图的正式距离留空。", "",
         "[逐图读数与误差](per_image.csv) · [完整汇总](summary.json) · [评分脚本](../evaluation/score.py)",
     ]
     return "\n".join(lines) + "\n"
@@ -228,7 +232,8 @@ def main():
           f"{report['all']['scored']} scoreable.")
     for method, result in report["all"]["methods"].items():
         d = result["distance"]
-        print(f"{method}: outputs={result['model_outputs']}/{report['all']['images']}, "
+        print(f"{method}: reported={result['reported_outputs']}/{report['all']['images']}, "
+              f"raw_estimates={result['model_outputs']}, "
               f"max={d['max_abs_px']:.2f}, MAE={d['mean_abs_px']:.2f}, "
               f"P90={d['p90_px']:.2f}, <=10={d['within_10_px']}, >100={d['over_100_px']}")
 

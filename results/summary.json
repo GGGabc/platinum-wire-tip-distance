@@ -5,6 +5,7 @@
     "methods": {
       "baseline": {
         "model_outputs": 76,
+        "reported_outputs": 68,
         "distance": {
           "max_abs_px": 207.2431338400512,
           "mean_abs_px": 13.552194840124098,
@@ -25,6 +26,7 @@
       },
       "range_guard": {
         "model_outputs": 76,
+        "reported_outputs": 68,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 10.496171150965505,
@@ -47,6 +49,7 @@
       },
       "confirm": {
         "model_outputs": 76,
+        "reported_outputs": 68,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 10.496171150965505,
@@ -75,6 +78,7 @@
     "methods": {
       "baseline": {
         "model_outputs": 68,
+        "reported_outputs": 68,
         "distance": {
           "max_abs_px": 207.2431338400512,
           "mean_abs_px": 13.552194840124098,
@@ -95,6 +99,7 @@
       },
       "range_guard": {
         "model_outputs": 68,
+        "reported_outputs": 68,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 10.496171150965505,
@@ -117,6 +122,7 @@
       },
       "confirm": {
         "model_outputs": 68,
+        "reported_outputs": 68,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 10.496171150965505,
@@ -145,6 +151,7 @@
     "methods": {
       "baseline": {
         "model_outputs": 39,
+        "reported_outputs": 39,
         "distance": {
           "max_abs_px": 207.2431338400512,
           "mean_abs_px": 16.326624880625282,
@@ -165,6 +172,7 @@
       },
       "range_guard": {
         "model_outputs": 39,
+        "reported_outputs": 39,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 11.076532901814366,
@@ -187,6 +195,7 @@
       },
       "confirm": {
         "model_outputs": 39,
+        "reported_outputs": 39,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 11.076532901814366,
@@ -215,6 +224,7 @@
     "methods": {
       "baseline": {
         "model_outputs": 28,
+        "reported_outputs": 28,
         "distance": {
           "max_abs_px": 44.754451989577845,
           "mean_abs_px": 9.687810140854594,
@@ -235,6 +245,7 @@
       },
       "range_guard": {
         "model_outputs": 28,
+        "reported_outputs": 28,
         "distance": {
           "max_abs_px": 44.754451989577845,
           "mean_abs_px": 9.687810140854594,
@@ -255,6 +266,7 @@
       },
       "confirm": {
         "model_outputs": 28,
+        "reported_outputs": 28,
         "distance": {
           "max_abs_px": 44.754451989577845,
           "mean_abs_px": 9.687810140854594,
