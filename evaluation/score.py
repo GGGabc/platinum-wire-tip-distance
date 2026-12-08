@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 RESULTS = ROOT / "results"
 METHODS = ("baseline", "range_guard", "confirm")
+METHOD_NAMES = {
+    "baseline": "多视图热图＋中心线候选排序",
+    "range_guard": "基准＋中心线分割辅助选点（验证集选中）",
+    "confirm": "基准＋独立灰度轨迹确认分割端点",
+}
 REVIEW_STATES = {"readable", "terminal_outside", "terminal_unresolved"}
 SIZE = (1920, 1080)
 
@@ -136,6 +141,7 @@ def summary(records):
             err_key = f"{method}_absolute_error_px"
             base_key = "baseline_absolute_error_px"
             methods[method] = dict(
+                model_outputs=sum(math.isfinite(r[f"{method}_distance_px"]) for r in rows),
                 distance=metrics([r[err_key] for r in scored]),
                 tip_2d=metrics([r[f"{method}_tip_error_px"] for r in scored]),
                 retained_baseline_within_10_px=sum(r[base_key] <= 10 and r[err_key] <= 10 for r in scored),
@@ -155,6 +161,37 @@ def per_image_csv(records):
     return out.getvalue()
 
 
+def markdown_report(report, records):
+    overall = report["all"]
+    reviews = Counter(r["visual_review"] for r in records)
+    lines = [
+        f"# {overall['images']} 张显微图测距测试报告", "",
+        "| 方法 | 模型出数 / 测试 | 最大误差 px | 平均误差 px | P90 px | ≤10 px 张数 | >100 px 张数 |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for method, label in METHOD_NAMES.items():
+        m = overall["methods"][method]
+        d = m["distance"]
+        lines.append(
+            f"| {label} | {m['model_outputs']}/{overall['images']} | {d['max_abs_px']:.2f} | "
+            f"{d['mean_abs_px']:.2f} | {d['p90_px']:.2f} | "
+            f"{d['within_10_px']}/{overall['scored']} | {d['over_100_px']} |"
+        )
+    lines += [
+        "", "## 出数与计分", "",
+        f"模型出数按每种方法在全部 {overall['images']} 张测试图上实际返回的有限距离值计数。"
+        f"人工参考清晰的有 {overall['scored']} 张，其中管内 {report['inside']['scored']} 张、"
+        f"露出 {report['exposed']['scored']} 张。所有方法都用这同一批图计算误差。", "",
+        "逐图误差为预测有符号垂距与人工有符号垂距之差的绝对值，单位为原图像素。"
+        "平均误差取算术平均，P90 取线性插值的第 90 百分位数。≤10 与 >100 两列按舍入前的误差计数。", "",
+        f"目视复核后可发布 {reviews['readable']}/{overall['images']} 个读数。"
+        f"针尖出框 {reviews['terminal_outside']} 张、末端不可辨 {reviews['terminal_unresolved']} 张。"
+        "露出的针尖只要可辨，同样发布距离。", "",
+        "[逐图读数与误差](per_image.csv) · [完整汇总](summary.json) · [评分脚本](../evaluation/score.py)",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def verify_numbers(a, b, context="summary"):
     if isinstance(b, dict):
         require(isinstance(a, dict) and a.keys() == b.keys(), "Different keys in " + context)
@@ -170,24 +207,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--verify", action="store_true", help="Compare with the committed results (default)")
-    mode.add_argument("--write", action="store_true", help="Rebuild summary.json and per_image.csv")
+    mode.add_argument("--write", action="store_true", help="Rebuild summary.json, per_image.csv and REPORT.md")
     args = parser.parse_args()
     rows = manifest()
     predictions = json.loads((RESULTS / "predictions.json").read_text(encoding="utf-8"))
     records = compare(rows, predictions)
     report, table = summary(records), per_image_csv(records)
     report_file, table_file = RESULTS / "summary.json", RESULTS / "per_image.csv"
+    markdown_file = RESULTS / "REPORT.md"
+    markdown = markdown_report(report, records)
     if args.write:
         report_file.write_bytes((json.dumps(report, indent=2, allow_nan=False) + "\n").encode("utf-8"))
         table_file.write_bytes(table.encode("utf-8"))
+        markdown_file.write_bytes(markdown.encode("utf-8"))
     else:
         verify_numbers(json.loads(report_file.read_text(encoding="utf-8")), report)
         require(table_file.read_text(encoding="utf-8") == table, "Mismatch in per_image.csv")
+        require(markdown_file.read_text(encoding="utf-8") == markdown, "Mismatch in REPORT.md")
     print(f"Verified {len(rows)} released images and original labels. {len(records)} estimates per method, "
           f"{report['all']['scored']} scoreable.")
     for method, result in report["all"]["methods"].items():
         d = result["distance"]
-        print(f"{method}: max={d['max_abs_px']:.2f}, MAE={d['mean_abs_px']:.2f}, "
+        print(f"{method}: outputs={result['model_outputs']}/{report['all']['images']}, "
+              f"max={d['max_abs_px']:.2f}, MAE={d['mean_abs_px']:.2f}, "
               f"P90={d['p90_px']:.2f}, <=10={d['within_10_px']}, >100={d['over_100_px']}")
 
 

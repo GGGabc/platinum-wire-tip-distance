@@ -4,6 +4,7 @@
     "scored": 67,
     "methods": {
       "baseline": {
+        "model_outputs": 76,
         "distance": {
           "max_abs_px": 207.2431338400512,
           "mean_abs_px": 13.552194840124098,
@@ -23,6 +24,7 @@
         "fixed_over_100_px": []
       },
       "range_guard": {
+        "model_outputs": 76,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 10.496171150965505,
@@ -44,6 +46,7 @@
         ]
       },
       "confirm": {
+        "model_outputs": 76,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 10.496171150965505,
@@ -71,6 +74,7 @@
     "scored": 67,
     "methods": {
       "baseline": {
+        "model_outputs": 68,
         "distance": {
           "max_abs_px": 207.2431338400512,
           "mean_abs_px": 13.552194840124098,
@@ -90,6 +94,7 @@
         "fixed_over_100_px": []
       },
       "range_guard": {
+        "model_outputs": 68,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 10.496171150965505,
@@ -111,6 +116,7 @@
         ]
       },
       "confirm": {
+        "model_outputs": 68,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 10.496171150965505,
@@ -138,6 +144,7 @@
     "scored": 39,
     "methods": {
       "baseline": {
+        "model_outputs": 39,
         "distance": {
           "max_abs_px": 207.2431338400512,
           "mean_abs_px": 16.326624880625282,
@@ -157,6 +164,7 @@
         "fixed_over_100_px": []
       },
       "range_guard": {
+        "model_outputs": 39,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 11.076532901814366,
@@ -178,6 +186,7 @@
         ]
       },
       "confirm": {
+        "model_outputs": 39,
         "distance": {
           "max_abs_px": 53.98134402409278,
           "mean_abs_px": 11.076532901814366,
@@ -205,6 +214,7 @@
     "scored": 28,
     "methods": {
       "baseline": {
+        "model_outputs": 28,
         "distance": {
           "max_abs_px": 44.754451989577845,
           "mean_abs_px": 9.687810140854594,
@@ -224,6 +234,7 @@
         "fixed_over_100_px": []
       },
       "range_guard": {
+        "model_outputs": 28,
         "distance": {
           "max_abs_px": 44.754451989577845,
           "mean_abs_px": 9.687810140854594,
@@ -243,6 +254,7 @@
         "fixed_over_100_px": []
       },
       "confirm": {
+        "model_outputs": 28,
         "distance": {
           "max_abs_px": 44.754451989577845,
           "mean_abs_px": 9.687810140854594,
