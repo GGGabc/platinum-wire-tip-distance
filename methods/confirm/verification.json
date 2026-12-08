@@ -1,0 +1,15 @@
+{
+  "protocol": "76 original images, recomputed both grayscale endpoint estimators and the exterior-state classifier. Upstream image-only baseline and joint proposals were supplied from the corresponding frozen upstream outputs. Historical predictions were used only for comparison after inference.",
+  "images": 76,
+  "recomputed_final_tip_equal": 76,
+  "selection_evidence_equal": 76,
+  "gray_exposed_equal": 76,
+  "gray_border_equal": 76,
+  "left_path_supported_equal": 76,
+  "max_abs_final_tip_euclidean_difference_px": 0,
+  "max_abs_shaft_tip_euclidean_difference_px": 0,
+  "max_abs_left_tip_euclidean_difference_px": 0,
+  "changed_images": [
+    "P287"
+  ]
+}

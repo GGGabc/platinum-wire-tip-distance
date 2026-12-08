@@ -1,0 +1,7 @@
+train: images/train
+val: images/val
+test: images/test
+names: [measurement]
+kpt_shape: [3, 3]
+kpt_names:
+  0: [mouth_top, mouth_bottom, tip]

@@ -1,0 +1,20 @@
+{
+  "bands": {
+    "inside": [
+      0.0038264014565580055,
+      0.8657578770624418
+    ],
+    "exposed": [
+      -0.19320173035568314,
+      0.9787632439577982
+    ]
+  },
+  "training_counts": {
+    "inside": 100,
+    "exposed": 105
+  },
+  "minimum_distance_change": 100.0,
+  "minimum_wire_probability": 0.5,
+  "minimum_stop": 0.1,
+  "minimum_stop_gain": 0.1
+}

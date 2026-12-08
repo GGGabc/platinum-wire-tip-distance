@@ -1,0 +1,6 @@
+* text=auto
+/data/** -text
+*.pt binary
+*.joblib binary
+*.npy binary
+*.npz binary
